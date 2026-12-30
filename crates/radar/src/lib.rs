@@ -2,6 +2,7 @@
 //! the positions ships broadcast. Written from scratch, with no dependencies.
 
 mod complex;
+pub mod cphd;
 pub mod fft;
 pub mod geo;
 
