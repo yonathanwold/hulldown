@@ -3,7 +3,9 @@
 
 mod complex;
 pub mod cphd;
+pub mod echoes;
 pub mod fft;
 pub mod geo;
+pub mod sim;
 
 pub use complex::C32;
