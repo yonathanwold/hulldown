@@ -8,5 +8,6 @@ pub mod fft;
 pub mod form;
 pub mod geo;
 pub mod sim;
+mod wide;
 
 pub use complex::C32;
