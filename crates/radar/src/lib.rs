@@ -5,6 +5,7 @@ mod complex;
 pub mod cphd;
 pub mod echoes;
 pub mod fft;
+pub mod form;
 pub mod geo;
 pub mod sim;
 
