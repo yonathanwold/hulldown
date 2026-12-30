@@ -3,5 +3,6 @@
 
 mod complex;
 pub mod fft;
+pub mod geo;
 
 pub use complex::C32;
