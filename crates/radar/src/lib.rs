@@ -8,6 +8,7 @@ pub mod fft;
 pub mod form;
 pub mod geo;
 pub mod pack;
+pub mod scene;
 pub mod sea;
 pub mod sim;
 mod wide;
