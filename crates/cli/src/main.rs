@@ -1,6 +1,7 @@
 //! Hulldown from a terminal: packs recordings into scenes and forms pictures.
 
 mod image;
+mod measure;
 
 use radar::C32;
 use radar::cphd::{HEAD, Layout, Recording, Result};
@@ -32,7 +33,11 @@ hulldown form scene.hull picture.png [--from 0 --to 16]
 hulldown find scene.hull
     lists the ships in a scene and the broadcasts that match them
 hulldown score scene.hull
-    counts how many of the ships on AIS were found, as JSON";
+    counts how many of the ships on AIS were found, as JSON
+hulldown practice scene.hull
+    makes up a harbor with ships whose places are known
+hulldown measure 100 [results.json]
+    makes up that many small harbors and counts how often the finder is right";
 
 /// The finest picture that the program forms, in meters.
 const FINEST: f64 = 0.5;
@@ -55,6 +60,9 @@ fn main() {
         ("form", [from, to]) => form(from, to, &options),
         ("find", [from]) => find(from),
         ("score", [from]) => score(from),
+        ("practice", [to]) => std::fs::write(to, measure::practice()).map_err(problem),
+        ("measure", [count]) => measure::measure(count, None),
+        ("measure", [count, to]) => measure::measure(count, Some(to)),
         _ => Err(HELP.into()),
     };
     if let Err(problem) = result {

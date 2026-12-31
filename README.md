@@ -16,4 +16,23 @@ cargo run --release -p hulldown -- find scene.hull
 
 Any CPHD file works, such as the thousands in [Umbra's open data](https://umbra.space/open-data/).
 
+## How often it's right
+
+Counted strictly: each ship can be found once, each detection counts for one ship, and anything left over is a false find.
+
+On 100 simulated harbors with 614 ships (`hulldown measure 100`):
+
+| | |
+|---|---|
+| Ships over 100 m found | 149 of 167 |
+| Ships of 30 to 100 m found | 219 of 263 |
+| Boats under 30 m found | 159 of 184 |
+| False finds | 8 in 105 km² |
+| Matched to the right broadcast, or rightly to none | 521 of 527 found |
+| The same with the nearest AIS position instead | 454 of 527 |
+| Of those under way | 119 of 120, against 66 of 120 |
+| Matched to another ship's name | 0 |
+
+The misses are mostly faint ships: of the brighter two thirds, 410 of 421 are found. Taking the nearest AIS position does fine for ships at anchor and gets about half of those under way wrong, because radar draws them somewhere else.
+
 The code was written with an AI assistant. MIT license.
