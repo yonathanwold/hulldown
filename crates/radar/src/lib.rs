@@ -10,6 +10,7 @@ pub mod form;
 pub mod geo;
 pub mod half;
 pub mod inputs;
+pub mod judge;
 pub mod motion;
 pub mod pack;
 pub mod pair;
