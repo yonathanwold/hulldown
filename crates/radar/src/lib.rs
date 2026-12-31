@@ -9,6 +9,7 @@ pub mod fft;
 pub mod form;
 pub mod geo;
 pub mod half;
+pub mod motion;
 pub mod pack;
 pub mod predict;
 pub mod scene;
