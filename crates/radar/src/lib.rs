@@ -14,6 +14,7 @@ pub mod judge;
 pub mod motion;
 pub mod pack;
 pub mod pair;
+pub mod practice;
 pub mod predict;
 pub mod scene;
 pub mod sea;
