@@ -10,6 +10,7 @@ pub mod form;
 pub mod geo;
 pub mod half;
 pub mod pack;
+pub mod predict;
 pub mod scene;
 pub mod sea;
 pub mod sim;
