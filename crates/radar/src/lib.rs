@@ -3,6 +3,7 @@
 
 mod complex;
 pub mod cphd;
+pub mod detect;
 pub mod echoes;
 pub mod fft;
 pub mod form;
