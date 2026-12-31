@@ -7,6 +7,7 @@ pub mod echoes;
 pub mod fft;
 pub mod form;
 pub mod geo;
+pub mod sea;
 pub mod sim;
 mod wide;
 
