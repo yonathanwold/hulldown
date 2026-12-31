@@ -12,6 +12,7 @@ pub mod half;
 pub mod inputs;
 pub mod motion;
 pub mod pack;
+pub mod pair;
 pub mod predict;
 pub mod scene;
 pub mod sea;
