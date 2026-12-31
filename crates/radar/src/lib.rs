@@ -7,10 +7,12 @@ pub mod echoes;
 pub mod fft;
 pub mod form;
 pub mod geo;
+pub mod half;
 pub mod pack;
 pub mod scene;
 pub mod sea;
 pub mod sim;
+pub mod stack;
 mod wide;
 
 pub use complex::C32;
