@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hulldown</title>
+    <meta name="description" content="Turns raw satellite radar echoes into an image in your browser, finds the ships in it, and shows which ones no AIS report accounts for." />
+    <meta name="theme-color" content="#05080a" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <style>
+      html { background: #05080a; color-scheme: dark; }
+    </style>
+  </head>
+  <body>
+    <header id="bar">
+      <a class="name" href="#/"><span>Hulldown</span></a>
+      <div id="actions"></div>
+    </header>
+    <div id="page"></div>
+    <noscript>Hulldown does all its work in the browser, so it needs JavaScript.</noscript>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

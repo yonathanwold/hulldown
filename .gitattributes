@@ -1,0 +1,3 @@
+*.hull binary
+*.wasm binary
+web/src/wasm/** linguist-generated

@@ -1,6 +1,9 @@
 /target
+node_modules
+/web/dist
 __pycache__
+/Hulldown.html
 
-# Umbra's recordings are gigabytes.
+# Umbra's recordings are gigabytes. The app's own small scenes are the exception.
 /recordings
 *.cphd
