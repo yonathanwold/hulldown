@@ -35,4 +35,16 @@ On 100 simulated harbors with 614 ships (`hulldown measure 100`):
 
 The misses are mostly faint ships: of the brighter two thirds, 410 of 421 are found. Taking the nearest AIS position does fine for ships at anchor and gets about half of those under way wrong, because radar draws them somewhere else.
 
+On real recordings, with the ships on AIS in open water as the answer key:
+
+| | 20 fresh recordings | 14 seen before |
+|---|---|---|
+| Ships matched to their AIS position | 26 of 48 | 70 of 119 |
+| Over 100 m | 5 of 6 | 17 of 19 |
+| 30 to 100 m | 7 of 10 | 17 of 25 |
+| Under 30 m, or without a length | 14 of 32 | 36 of 75 |
+| Under way | 9 of 20 | 13 of 26 |
+
+The finder was improved while looking at the first 14 recordings, so those may flatter it. The other 20 were picked by written rules out of all 4,070 that Umbra shares, and run once. [evaluation](evaluation/README.md) has the rules, the list, every recording's own result, and the one command that repeats it all. Most detections there match no report, 331 of 376 in the fresh set. Some are boats, barges and moorings without AIS and some are false, and this check can't tell which.
+
 The code was written with an AI assistant. MIT license.
