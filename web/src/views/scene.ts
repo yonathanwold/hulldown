@@ -119,6 +119,7 @@ export class SceneView implements View {
       this.loading.element,
     );
     this.actions = [this.processing.button];
+    this.gestures();
     this.loading.say('Getting the echoes');
     this.pass = new Pass(typeof item.file === 'string' ? open(item.file) : held(item.file), {
       info: (info) => this.begin(info),
@@ -500,11 +501,114 @@ export class SceneView implements View {
     this.dirty = true;
   }
 
+  private gestures() {
+    const { stage } = this;
+    const fingers = new Map<number, [number, number]>();
+    let moved = 0;
+    /** Meters in a second, for gliding on after letting go. */
+    let speed: Spot = [0, 0];
+    let last = 0;
+    const place = (event: PointerEvent | WheelEvent | MouseEvent): [number, number] => {
+      const box = stage.getBoundingClientRect();
+      return [event.clientX - box.left, event.clientY - box.top];
+    };
+    stage.addEventListener('pointerdown', (event) => {
+      if (event.button > 0 || this.phase !== 'open') return;
+      stage.setPointerCapture(event.pointerId);
+      fingers.set(event.pointerId, place(event));
+      if (fingers.size === 1) moved = 0;
+      speed = [0, 0];
+      last = event.timeStamp;
+    });
+    stage.addEventListener('pointermove', (event) => {
+      const [x, y] = place(event);
+      const from = fingers.get(event.pointerId);
+      if (!from) {
+        if (this.phase === 'open') this.point(this.marks!.find(this.lens, x, y, this.shown.filter));
+        return;
+      }
+      const spread = () => {
+        const [a, b] = [...fingers.values()];
+        return a && b ? Math.hypot(a[0] - b[0], a[1] - b[1]) : 0;
+      };
+      const before = spread();
+      fingers.set(event.pointerId, [x, y]);
+      moved += Math.hypot(x - from[0], y - from[1]);
+      if (moved < 5) return;
+      stage.dataset.dragging = '';
+      this.touch();
+      this.anchor = null;
+      const { scale } = this.camera;
+      const by: Spot = [-(x - from[0]) / scale / fingers.size, (y - from[1]) / scale / fingers.size];
+      this.east.rest(this.east.value + by[0]);
+      this.north.rest(this.north.value + by[1]);
+      this.zoom.rest();
+      const passed = Math.max(1, event.timeStamp - last) / 1000;
+      last = event.timeStamp;
+      const share = Math.min(1, passed / 0.05);
+      speed = [0, 1].map((k) => speed[k]! + (by[k]! / passed - speed[k]!) * share) as Spot;
+      if (before > 0) this.zoomBy(spread() / before, x, y, true);
+      this.dirty = true;
+    });
+    const up = (event: PointerEvent) => {
+      if (!fingers.delete(event.pointerId)) return;
+      delete stage.dataset.dragging;
+      if (moved < 5 && event.type === 'pointerup') this.choose(this.marks!.find(this.lens, ...place(event), this.shown.filter));
+      else if (fingers.size === 0 && event.timeStamp - last < 60 && !calm()) {
+        // Glides on for a moment, but not out of the image.
+        const { info } = this;
+        [this.east, this.north].forEach((one, k) => {
+          const end = ((k ? info!.rows : info!.columns) * info!.spacing) / 2;
+          one.speed = speed[k]!;
+          one.goal = Math.max(-end, Math.min(end, one.value + speed[k]! * 0.22));
+        });
+      }
+    };
+    stage.addEventListener('pointerup', up);
+    stage.addEventListener('pointercancel', up);
+    stage.addEventListener('pointerleave', () => this.point(null));
+    stage.addEventListener('dblclick', (event) => this.phase === 'open' && this.zoomBy(2, ...place(event)));
+    stage.addEventListener(
+      'wheel',
+      (event) => {
+        event.preventDefault();
+        if (this.phase !== 'open') return;
+        const size = event.deltaMode === 1 ? 30 : 1;
+        this.zoomBy(Math.exp((-event.deltaY * size) / 420), ...place(event));
+      },
+      { passive: false },
+    );
+  }
+
   resized() {
     if (this.phase === 'failed') return;
     const { chosen } = this.shown;
     if (this.risen > 0 && !chosen && !this.touched) this.fit();
     this.dirty = true;
+  }
+
+  key(event: KeyboardEvent) {
+    if (this.phase !== 'open' || event.target instanceof HTMLInputElement) return;
+    const step = 90 / Math.exp(this.zoom.value);
+    const move = (one: Spring, by: number) => {
+      this.touch();
+      this.anchor = null;
+      one.goal += by;
+    };
+    const moves: Record<string, () => void> = {
+      '+': () => this.zoomBy(1.6),
+      '=': () => this.zoomBy(1.6),
+      '-': () => this.zoomBy(1 / 1.6),
+      '0': () => this.home(),
+      Escape: () => (this.list.open ? this.list.toggle(false) : this.choose(null)),
+      ArrowLeft: () => move(this.east, -step),
+      ArrowRight: () => move(this.east, step),
+      ArrowUp: () => move(this.north, step),
+      ArrowDown: () => move(this.north, -step),
+    };
+    if (!moves[event.key]) return;
+    moves[event.key]!();
+    event.preventDefault();
   }
 
   leave() {
