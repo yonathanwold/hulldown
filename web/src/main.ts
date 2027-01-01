@@ -2,6 +2,7 @@ import '@fontsource-variable/archivo/wdth.css';
 import './style.css';
 import { calm } from './canvas';
 import { find } from './scenes';
+import { HowView } from './views/how';
 import { LibraryView } from './views/library';
 import { LOGO } from './views/loading';
 import { SceneView } from './views/scene';
@@ -21,6 +22,7 @@ function route(address: string): View {
     const item = find(id);
     if (item) return new SceneView(item, track);
   }
+  if (name === 'how') return new HowView();
   if (address && address !== '#/') history.replaceState(null, '', '#/');
   return new LibraryView();
 }
