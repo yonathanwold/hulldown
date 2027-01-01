@@ -1,0 +1,4 @@
+# Vector instructions make forming a picture several times as fast, and every
+# current browser has them.
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "target-feature=+simd128"]

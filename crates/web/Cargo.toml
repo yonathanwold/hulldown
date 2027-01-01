@@ -1,0 +1,16 @@
+[package]
+name = "hulldown-web"
+description = "Lets the web page form pictures and find ships."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+radar = { path = "../radar" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+wasm-bindgen = "0.2"
