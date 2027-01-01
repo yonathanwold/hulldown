@@ -1,7 +1,8 @@
 import '@fontsource-variable/archivo/wdth.css';
 import './style.css';
 import { calm } from './canvas';
-import { find, scenes } from './scenes';
+import { find } from './scenes';
+import { LibraryView } from './views/library';
 import { LOGO } from './views/loading';
 import { SceneView } from './views/scene';
 import type { View } from './views/view';
@@ -20,7 +21,8 @@ function route(address: string): View {
     const item = find(id);
     if (item) return new SceneView(item, track);
   }
-  return new SceneView(scenes[0]!);
+  if (address && address !== '#/') history.replaceState(null, '', '#/');
+  return new LibraryView();
 }
 
 function show() {
@@ -29,7 +31,7 @@ function show() {
   document.title = view.title;
   page.replaceChildren(view.element);
   actions.replaceChildren(...(view.actions ?? []));
-  document.body.dataset.page = 'scene';
+  document.body.dataset.page = location.hash.split('/')[1] || 'start';
   window.scrollTo(0, 0);
   view.resized?.();
 }
