@@ -8,13 +8,23 @@ It's being built in small steps, starting with the radar code in `crates/radar`.
 
 ## Run it
 
+With Node 22 or newer:
+
 ```sh
-cargo run --release -p hulldown -- pack recording.cphd scene.hull --center 39.2197,-76.5269 --size 1792x1536
-cargo run --release -p hulldown -- form scene.hull picture.png
-cargo run --release -p hulldown -- find scene.hull
+cd web
+npm install
+npm run dev     # prints an address to open
+npm run page    # or packs it all into Hulldown.html, which works offline with a double click
 ```
 
-Any CPHD file works, such as the thousands in [Umbra's open data](https://umbra.space/open-data/).
+The Rust part is already compiled. Changing it takes Rust, wasm-bindgen 0.2.131 and `npm run radar`.
+
+It also runs in a terminal:
+
+```sh
+cargo run --release -p hulldown -- pack recording.cphd scene.hull --center 39.2197,-76.5269 --size 1792x1536
+cargo run --release -p hulldown -- find scene.hull
+```
 
 ## How often it's right
 
