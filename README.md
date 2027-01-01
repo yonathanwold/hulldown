@@ -4,6 +4,8 @@ Finds ships in raw satellite radar echoes, and shows which ones have no matching
 
 Radar satellites see ships at night and through clouds. Large ships also have to broadcast who and where they are, over a system called AIS. Hulldown takes the echoes a satellite recorded, turns them into an image, finds the ships in it, and checks each one against those broadcasts. Everything runs in the browser, on the processor and on the graphics card if there is one. No server, no map tiles, no finished satellite images.
 
+**[Try it here](https://yonathanwold.github.io/hulldown/).** Nothing to install, and nothing you open leaves your computer.
+
 ![New York Harbor as a radar image. Blue rings mark ships that match an AIS report, yellow signs mark those that don’t.](docs/new-york.jpg)
 
 ## What's in it
