@@ -14,6 +14,10 @@
 //! * Merging and reading between samples dim the picture by an amount known in advance (as in a
 //!   nonuniform FFT), and it is divided out again at both ends.
 
+mod card;
+
+pub use card::{Card, Load};
+
 use crate::C32;
 use crate::echoes::{Band, Echoes, LIGHT, Path};
 use crate::fft::Fft;

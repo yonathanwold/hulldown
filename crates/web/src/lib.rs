@@ -5,8 +5,9 @@
 
 use radar::cphd::{HEAD, Layout, Recording};
 use radar::echoes::sharpness;
-use radar::form::Former;
+use radar::form::{Card, Former};
 use radar::geo::{Ground, Place};
+use radar::half::full;
 use radar::judge::{Fate, Judgment, Verdict, judge};
 use radar::pack::{Packed, Packer};
 use radar::predict::View;
@@ -19,6 +20,9 @@ use wasm_bindgen::prelude::*;
 const FINEST: f64 = 0.5;
 /// The rough look has one pixel for this many of the real picture's, each way.
 const COARSE: usize = 4;
+/// Pixels along a side of the patches that the graphics card is checked on.
+const PATCH: usize = 192;
+
 fn problem(text: String) -> JsError {
     JsError::new(&text)
 }
@@ -141,6 +145,53 @@ impl Scene {
         Ok(shrink(&picture, s.gain * share.sqrt()).into_flattened())
     }
 
+    /// What the shaders need to know to form slices of this scene, as JSON.
+    pub fn card(&self) -> String {
+        let s = &self.0;
+        let card = Card::new(&s.path, &s.ground, s.band);
+        json(&Plan {
+            columns: s.ground.columns,
+            rows: s.ground.rows,
+            spacing: s.ground.spacing,
+            tile: card.tile(),
+            tiles: card.tiles(),
+            merge: card.merge(),
+            bins: card.bins(),
+            rates: card.rates(),
+            gain: s.gain,
+            brighten: card.brighten(),
+        })
+    }
+
+    /// Everything the graphics card needs for one slice.
+    pub fn load(&self, block: usize, bytes: &[u8]) -> Result<Load, JsError> {
+        let s = &self.0;
+        let echoes = s.echoes(block, bytes).map_err(problem)?;
+        Ok(Load(Card::new(&s.path, &s.ground, s.band).load(&echoes)))
+    }
+
+    /// How far off a slice from the graphics card is, as a share of its brightness. Looks at two
+    /// patches, one in a corner and one in the middle.
+    pub fn check(&self, block: usize, bytes: &[u8], pixels: &[u16]) -> Result<f64, JsError> {
+        let s = &self.0;
+        let echoes = s.echoes(block, bytes).map_err(problem)?;
+        let former = Former::new(&s.path, &s.ground, s.band);
+        let (columns, rows) = (s.ground.columns, s.ground.rows);
+        let (mut off, mut all) = (0.0, 0.0);
+        for [left, top] in [[0, 0], [columns / 2, rows / 2]] {
+            let to = [(left + PATCH).min(columns), (top + PATCH).min(rows)];
+            let truth = former.patch(&echoes, [left, top], to);
+            for y in top..to[1] {
+                for i in y * columns + left..y * columns + to[0] {
+                    let (re, im) = (truth[i].re * s.gain, truth[i].im * s.gain);
+                    off += (full(pixels[2 * i]) - re).powi(2) + (full(pixels[2 * i + 1]) - im).powi(2);
+                    all += re * re + im * im;
+                }
+            }
+        }
+        Ok((off / all) as f64)
+    }
+
     /// The echoes themselves as gray values, one row for each pulse, thinned out to fit.
     pub fn echoes(
         &self,
@@ -164,6 +215,47 @@ impl Scene {
     /// waves it belongs to: two numbers for each.
     pub fn shares(&self, from: usize, to: usize) -> Vec<f32> {
         shares(from..to, self.0.together(FINEST)).iter().flat_map(|s| [s.weight, s.group as f32]).collect()
+    }
+}
+
+#[derive(Serialize)]
+struct Plan {
+    columns: usize,
+    rows: usize,
+    spacing: f64,
+    tile: usize,
+    tiles: [usize; 2],
+    merge: usize,
+    bins: [usize; 2],
+    rates: [f32; 2],
+    gain: f32,
+    brighten: Vec<f32>,
+}
+
+#[wasm_bindgen]
+pub struct Load(radar::form::Load);
+
+#[wasm_bindgen]
+impl Load {
+    pub fn pulses(&self) -> usize {
+        self.0.pulses
+    }
+
+    pub fn lines(&self) -> usize {
+        self.0.lines
+    }
+
+    pub fn echoes(&self) -> Vec<f32> {
+        self.0.echoes.iter().flat_map(|v| [v.re, v.im]).collect()
+    }
+
+    pub fn reads(&self) -> Vec<f32> {
+        self.0.reads.as_flattened().to_vec()
+    }
+
+    /// Eight numbers each, because the card likes them in groups of four.
+    pub fn shapes(&self) -> Vec<f32> {
+        self.0.shapes.iter().flat_map(|&[e, n, ee, en, nn]| [e, n, ee, en, nn, 0.0, 0.0, 0.0]).collect()
     }
 }
 

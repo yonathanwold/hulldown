@@ -1,6 +1,6 @@
 //! A made-up harbor all the way from echoes to verdicts, and scenes that are broken.
 
-use radar::form::Former;
+use radar::form::{Card, Former, difference};
 use radar::half::full;
 use radar::judge::judge;
 use radar::practice::{Setup, Ship, scene};
@@ -60,6 +60,66 @@ fn every_ship_gets_the_right_verdict() {
     let moving =
         judgment.sightings.iter().filter(|s| s.motion.is_some_and(|m| m.useful() && m.sure())).count();
     assert_eq!(moving, 1);
+}
+
+/// The same sums as the shaders in web/src/radar/card.ts, one at a time.
+#[test]
+fn the_graphics_card_would_form_the_same_picture() {
+    let bytes = harbor();
+    let scene = Scene::read(&bytes).unwrap();
+    let echoes = scene.echoes(2, &bytes[scene.blocks[2].bytes.clone()]).unwrap();
+    let truth = Former::new(&scene.path, &scene.ground, scene.band).form(&echoes);
+    let card = Card::new(&scene.path, &scene.ground, scene.band);
+    let load = card.load(&echoes);
+    let ([bins, size], [per_bin, turns], [across, down]) = (card.bins(), card.rates(), card.tiles());
+    let (merge, tile, brighten) = (card.merge(), card.tile(), card.brighten());
+    let spline = |t: f32| {
+        let (a, d) = ((1.0 - t).powi(3) / 6.0, t.powi(3) / 6.0);
+        let b = (4.0 + t * t * (3.0 * t - 6.0)) / 6.0;
+        [a, b, 1.0 - a - b - d, d]
+    };
+    let mut picture = vec![radar::C32::ZERO; truth.len()];
+    for part in 0..across * down {
+        let mut lines = vec![radar::C32::ZERO; load.lines * bins];
+        for pulse in 0..load.pulses {
+            let [first, t, cos, sin] = load.reads[part * load.pulses + pulse];
+            let taps = spline(t);
+            for bin in 0..bins {
+                let mut v = radar::C32::ZERO;
+                for (k, tap) in taps.iter().enumerate() {
+                    v += load.echoes[pulse * size + (first as usize + bin + k) % size].scale(*tap);
+                }
+                for (step, share) in spline((pulse % merge) as f32 / merge as f32).iter().enumerate() {
+                    lines[(pulse / merge + step) * bins + bin] +=
+                        (v * radar::C32::new(cos, sin)).scale(*share);
+                }
+            }
+        }
+        for (i, &by) in brighten.iter().enumerate() {
+            let (column, row) = (part % across * tile + i % tile, part / across * tile + i / tile);
+            if column >= scene.ground.columns || row >= scene.ground.rows {
+                continue;
+            }
+            let half = (tile - 1) as f32 / 2.0;
+            let spacing = scene.ground.spacing as f32;
+            let (x, y) = (((i % tile) as f32 - half) * spacing, (half - (i / tile) as f32) * spacing);
+            let mut sum = radar::C32::ZERO;
+            for line in 0..load.lines {
+                let [e, n, ee, en, nn] = load.shapes[part * load.lines + line];
+                let further = (n + nn * y) * y + x * (e + en * y + x * ee);
+                let at = further * per_bin + (bins / 2) as f32;
+                let start = line * bins + at.floor() as usize - 1;
+                let turn = further * turns;
+                let turn = radar::C32::turn((turn - turn.round()) as f64);
+                for (k, tap) in spline(at - at.floor()).iter().enumerate() {
+                    sum += lines[start + k].scale(*tap) * turn;
+                }
+            }
+            picture[row * scene.ground.columns + column] = sum.scale(by);
+        }
+    }
+    let error = difference(&picture, &truth);
+    assert!(error < -45.0, "{error:.1} dB");
 }
 
 #[test]
