@@ -280,6 +280,34 @@ details .facts { margin-top: 0; }
 .failure { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 16px; padding: 24px; text-align: center; pointer-events: auto; }
 .failure p { max-width: 52ch; color: var(--soft); }
 
+/* ---- Dialogs ---- */
+
+dialog { width: min(560px, calc(100vw - 32px)); padding: 30px 32px; border: 0; border-radius: 16px; background: var(--panel); color: var(--ink); opacity: 0; transform: translateY(18px); transition: opacity 0.3s, transform 0.6s var(--swift), overlay 0.3s allow-discrete, display 0.3s allow-discrete; }
+dialog[open] { opacity: 1; transform: none; }
+@starting-style { dialog[open] { opacity: 0; transform: translateY(18px); } }
+dialog::backdrop { background: rgb(5 8 10 / 0.7); }
+dialog h2 { margin-bottom: 14px; font-size: 26px; }
+dialog p { color: var(--soft); }
+dialog form > .buttons { justify-content: flex-end; margin-top: 26px; }
+.file { display: flex; align-items: center; gap: 16px; min-height: 68px; margin: 20px 0; padding: 14px 18px; border-radius: 12px; background: var(--raised); cursor: pointer; transition: background-color 0.25s; }
+.file:hover { background: var(--higher); }
+.file input { position: absolute; opacity: 0; pointer-events: none; }
+.file:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
+.file .link { flex: none; font-weight: 570; }
+.chosen { color: #b9c4c8; overflow-wrap: anywhere; }
+dialog .file + .file { margin-top: -8px; }
+.settings { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.settings label { display: grid; gap: 7px; color: #b9c4c8; }
+.settings .wide { grid-column: 1 / -1; }
+.settings input, .settings select { color: var(--ink); }
+input:is([type='text'], [type='number']), select { width: 100%; height: 46px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--raised); }
+select option { background: var(--raised); }
+progress { width: 100%; height: 4px; margin-top: 12px; border: 0; border-radius: 2px; background: var(--raised); appearance: none; overflow: hidden; }
+progress::-webkit-progress-bar { background: var(--raised); }
+progress::-webkit-progress-value { background: var(--ink); }
+progress::-moz-progress-bar { background: var(--ink); }
+dialog form .note { min-height: 1.45em; margin-top: 16px; }
+
 /* ---- Less room ---- */
 
 @media (max-width: 1100px) {
