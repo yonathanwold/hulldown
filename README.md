@@ -2,9 +2,27 @@
 
 Finds ships in raw satellite radar echoes, and shows which ones have no matching AIS broadcast.
 
-Radar satellites see ships at night and through clouds. Large ships also have to broadcast who and where they are, over a system called AIS. Hulldown will take the echoes a satellite recorded, turn them into an image, find the ships in it, and check each one against those broadcasts. All of it is going to run in the browser.
+Radar satellites see ships at night and through clouds. Large ships also have to broadcast who and where they are, over a system called AIS. Hulldown takes the echoes a satellite recorded, turns them into an image, finds the ships in it, and checks each one against those broadcasts. Everything runs in the browser, on the processor and on the graphics card if there is one. No server, no map tiles, no finished satellite images.
 
-It's being built in small steps, starting with the radar code in `crates/radar`.
+![New York Harbor as a radar image. Blue rings mark ships that match an AIS report, yellow signs mark those that don’t.](docs/new-york.jpg)
+
+## What's in it
+
+**Three real passes.** The container ship Dali two nights after it brought down the Francis Scott Key Bridge, ferries at full speed around the Statue of Liberty, and the anchorage off Los Angeles at night. Plus a simulated harbor where the right answers are known.
+
+**The image fills the screen.** The echoes come in, the satellite flies past, and the image forms while you watch. Then the ships are marked: a blue ring for one that matches an AIS report, a yellow quatrefoil for one that doesn't. The signs follow military map symbols, where yellow means unknown, not hostile.
+
+**Motion correction you can switch off.** Radar shows a moving ship in the wrong place. In New York, the tour boat Lady Liberty makes 13 knots and shows up 108 m from where it was. Open any ship under way to see it move back.
+
+![A tour boat under way, with the place where radar drew it and the place where it really was.](docs/motion-correction.jpg)
+
+**The pass as a film.** A pass lasts a few seconds. Drag the slider to use only part of it and watch the image lose its sharpness, or play it. Every ship also has its own short film: the ones under way slide, and anchored ones stay put.
+
+**Reasons.** Every detection says why it was matched or not, which other AIS positions were close, and the ordinary explanations for having none. Each has its own link.
+
+**What the computer did.** Click the time at the top of a scene for the pulses, samples, blocks and seconds, what ran on the processor and what on the graphics card, and how closely the two agree.
+
+**Your own recordings.** CPHD files stored by frequency, however large, such as the thousands in [Umbra's open data](https://umbra.space/open-data/), and a day of AIS from [MarineCadastre](https://marinecadastre.gov/ais/) if you like. Files stay on your computer.
 
 ## Run it
 
@@ -25,6 +43,29 @@ It also runs in a terminal:
 cargo run --release -p hulldown -- pack recording.cphd scene.hull --center 39.2197,-76.5269 --size 1792x1536
 cargo run --release -p hulldown -- find scene.hull
 ```
+
+## How it works
+
+```mermaid
+flowchart TB
+    cphd["A recording, gigabytes<br/>cphd.rs"] --> pack["Keep one patch of ground<br/>pack.rs"]
+    pack --> scene["A scene, megabytes<br/>scene.rs"]
+    scene --> form["Form the image<br/>form.rs, on the graphics card too"]
+    form --> stack["16 slices of the pass<br/>stack.rs"]
+    stack --> detect["Find what stands out<br/>detect.rs"]
+    stack --> motion["See what moves<br/>motion.rs"]
+    detect --> judge["Match all of them together<br/>pair.rs, judge.rs"]
+    motion --> judge
+    ais["AIS reports"] --> predict["Where radar would draw them<br/>predict.rs"] --> judge
+```
+
+1. **Pack.** An echo holds everything within many kilometers. Moving its reference point to the wanted patch and filtering both ways leaves about a hundredth of the data. A few bits per sample are enough, as they are for the satellites themselves. The ground is put at the height of the sea, because some recordings give their height above the sea and others above the ellipsoid, and the 33 m between the two would put every ship in New York harbor in the wrong place. ([pack.rs](crates/radar/src/pack.rs), [sea.rs](crates/radar/src/sea.rs))
+2. **Form.** The image is a sum over every pulse for every pixel. Going from large tiles to small ones and merging pulses on the way gives the same image hundreds of times faster, to about −56 dB of the exact sum. ([form.rs](crates/radar/src/form.rs))
+3. **Find.** Every spot has to be brighter than the water around it by more than chance allows, given how rough that water is. Land comes from a map, and so do piers, bridges and buoys. ([detect.rs](crates/radar/src/detect.rs))
+4. **See what moves.** The same ship in eight short looks slides if it's under way. ([motion.rs](crates/radar/src/motion.rs))
+5. **Match.** Radar draws a moving ship in the wrong place, often by hundreds of meters, so each AIS position is first moved to where the ship would be drawn. Place, length, direction and movement then each count for or against, and all ships are settled at once. ([predict.rs](crates/radar/src/predict.rs), [pair.rs](crates/radar/src/pair.rs))
+
+The radar code is Rust with no dependencies, FFT included. It runs in the browser as WebAssembly on all cores. If there's a graphics card it helps out with WebGPU, but only after its first slice has been checked against the processor's.
 
 ## How often it's right
 
@@ -56,5 +97,20 @@ On real recordings, with the ships on AIS in open water as the answer key:
 | Under way | 9 of 20 | 13 of 26 |
 
 The finder was improved while looking at the first 14 recordings, so those may flatter it. The other 20 were picked by written rules out of all 4,070 that Umbra shares, and run once. [evaluation](evaluation/README.md) has the rules, the list, every recording's own result, and the one command that repeats it all. Most detections there match no report, 331 of 376 in the fresh set. Some are boats, barges and moorings without AIS and some are false, and this check can't tell which.
+
+## What it can't do
+
+- Tell why something has no AIS match. Most are barges, moorings or small boats that don't need a transmitter, and public records have gaps.
+- See ships tied up at a pier, or small boats in rough water.
+- Say what kind of ship it is. That's on purpose, and so is a limit of half a meter on how fine the image gets.
+
+## Sources
+
+- Radar echoes: [Umbra open data](https://umbra.space/open-data/), CC BY 4.0, cut out and packed smaller.
+- AIS: [MarineCadastre](https://marinecadastre.gov/ais/), by NOAA and BOEM.
+- Water: [ESA WorldCover 2021](https://esa-worldcover.org/), CC BY 4.0, contains modified Copernicus Sentinel data.
+- Piers, bridges, towers and buoys: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
+- Sea level: the EGM96 model of the National Geospatial-Intelligence Agency.
+- Typeface: [Archivo](https://github.com/Omnibus-Type/Archivo) by Omnibus-Type, SIL Open Font License.
 
 The code was written with an AI assistant. MIT license.
