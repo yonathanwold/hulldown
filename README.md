@@ -62,7 +62,7 @@ flowchart TB
 ```
 
 1. **Pack.** An echo holds everything within many kilometers. Moving its reference point to the wanted patch and filtering both ways leaves about a hundredth of the data. A few bits per sample are enough, as they are for the satellites themselves. The ground is put at the height of the sea, because some recordings give their height above the sea and others above the ellipsoid, and the 33 m between the two would put every ship in New York harbor in the wrong place. ([pack.rs](crates/radar/src/pack.rs), [sea.rs](crates/radar/src/sea.rs))
-2. **Form.** The image is a sum over every pulse for every pixel. Going from large tiles to small ones and merging pulses on the way gives the same image hundreds of times faster, to about −56 dB of the exact sum. ([form.rs](crates/radar/src/form.rs))
+2. **Form.** The image is a sum over every pulse for every pixel. Going from large tiles to small ones and merging pulses on the way gives the same image thousands of times faster, to about −54 dB of the exact sum. ([form.rs](crates/radar/src/form.rs))
 3. **Find.** Every spot has to be brighter than the water around it by more than chance allows, given how rough that water is. Land comes from a map, and so do piers, bridges and buoys. ([detect.rs](crates/radar/src/detect.rs))
 4. **See what moves.** The same ship in eight short looks slides if it's under way. ([motion.rs](crates/radar/src/motion.rs))
 5. **Match.** Radar draws a moving ship in the wrong place, often by hundreds of meters, so each AIS position is first moved to where the ship would be drawn. Place, length, direction and movement then each count for or against, and all ships are settled at once. ([predict.rs](crates/radar/src/predict.rs), [pair.rs](crates/radar/src/pair.rs))
@@ -99,6 +99,18 @@ On real recordings, with the ships on AIS in open water as the answer key:
 | Under way | 9 of 20 | 13 of 26 |
 
 The finder was improved while looking at the first 14 recordings, so those may flatter it. The other 20 were picked by written rules out of all 4,070 that Umbra shares, and run once. [evaluation](evaluation/README.md) has the rules, the list, every recording's own result, and the one command that repeats it all. Most detections there match no report, 331 of 376 in the fresh set. Some are boats, barges and moorings without AIS and some are false, and this check can't tell which.
+
+## How fast it is
+
+One slice of each scene, a sixteenth of the pass, formed on one core:
+
+| Scene | Hulldown | The exact sum | Times faster | Difference |
+|---|---|---|---|---|
+| Key Bridge | 0.7 seconds | 2.9 hours | 15,000 | −53 dB |
+| New York | 1.3 seconds | 8.2 hours | 23,000 | −56 dB |
+| Los Angeles | 1.1 seconds | 6.3 hours | 20,000 | −53 dB |
+
+The exact sum goes over every sample of every pulse for each pixel. It was timed on 20 pixels and scaled up. Over 15 slices of the three scenes it came to between 9,500 and 29,700 times faster, and −48 to −58 dB. This was on a cloud machine with a 2.1 GHz Xeon. The browser uses every core, and the graphics card if there is one.
 
 ## What it can't do
 

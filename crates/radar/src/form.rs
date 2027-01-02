@@ -5,7 +5,7 @@
 //! and grow; everything else cancels. That is backprojection.
 //!
 //! [`exact`] does precisely that, in double precision, and takes forever. [`Former`] gets the
-//! same picture hundreds of times faster by going from large tiles to small ones:
+//! same picture thousands of times faster by going from large tiles to small ones:
 //!
 //! * Within a small tile, neighboring pulses can hardly be told apart, so they can be merged. The
 //!   smaller the tile, the more pulses become one.

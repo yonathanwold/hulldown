@@ -43,7 +43,7 @@ export class HowView implements View {
         p('A radar satellite sends out thousands of pulses while it flies past, and records what comes back. It works at night and through clouds. But a single echo only tells how far away something is, not in which direction.'),
         p('The image comes from adding them up. This is synthetic aperture radar: the flight path does the work of an antenna kilometers long. For every spot on the ground, the app works out how long each pulse would have taken to get there and back, turns that echo by just the right amount, and adds it to the others. Where something is, thousands of echoes agree. Everywhere else they cancel.'),
         this.figures[0].element,
-        p('Done directly, that is one step for every pulse and every pixel. The app forms small tiles from groups of pulses first and adds those up, which gives the same image to within about a six hundredth of its brightness. It uses every processor core, and the graphics card if there is one, but only after the card’s first slice has been checked against the processor’s.'),
+        p('Done directly, that is one step for every pulse and every pixel. The app forms small tiles from groups of pulses first and adds those up, which gives the same image to within about a five hundredth of its brightness, thousands of times faster. It uses every processor core, and the graphics card if there is one, but only after the card’s first slice has been checked against the processor’s.'),
       ),
       section(
         'What stands out from the water',
