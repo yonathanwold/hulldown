@@ -2,6 +2,7 @@
 
 [![Tests](https://github.com/yonathanwold/hulldown/actions/workflows/tests.yml/badge.svg)](https://github.com/yonathanwold/hulldown/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-555)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/yonathanwold/hulldown?color=2f6f4f)](https://github.com/yonathanwold/hulldown/releases)
 
 Finds ships in raw satellite radar echoes, and shows which ones have no matching AIS broadcast.
 
@@ -61,6 +62,8 @@ It also runs in a terminal:
 cargo run --release -p hulldown -- pack recording.cphd scene.hull --center 39.2197,-76.5269 --size 1792x1536
 cargo run --release -p hulldown -- find scene.hull
 ```
+
+The [releases](https://github.com/yonathanwold/hulldown/releases) have that page ready to download, and the terminal version for Linux, Windows and macOS.
 
 ## How it works
 
