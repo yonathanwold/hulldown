@@ -1,0 +1,23 @@
+name: A scene it gets wrong
+description: It missed a ship, found one that isn't there, or matched the wrong report.
+body:
+  - type: input
+    id: recording
+    attributes:
+      label: Which recording?
+      description: Its name or link in Umbra's open data.
+    validations:
+      required: true
+  - type: input
+    id: patch
+    attributes:
+      label: Which patch did you look at?
+      placeholder: 39.2197, -76.5269, 4 km wide
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect, and what did Hulldown say?
+    validations:
+      required: true
