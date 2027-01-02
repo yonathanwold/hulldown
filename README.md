@@ -1,5 +1,8 @@
 # Hulldown
 
+[![Tests](https://github.com/yonathanwold/hulldown/actions/workflows/tests.yml/badge.svg)](https://github.com/yonathanwold/hulldown/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-555)](LICENSE)
+
 Finds ships in raw satellite radar echoes, and shows which ones have no matching AIS broadcast.
 
 Radar satellites see ships at night and through clouds. Large ships also have to broadcast who and where they are, over a system called AIS. Hulldown takes the echoes a satellite recorded, turns them into an image, finds the ships in it, and checks each one against those broadcasts. Everything runs in the browser, on the processor and on the graphics card if there is one. No server, no map tiles, no finished satellite images.
@@ -7,6 +10,19 @@ Radar satellites see ships at night and through clouds. Large ships also have to
 **[Try it here](https://yonathanwold.github.io/hulldown/).** Nothing to install, and nothing you open leaves your computer.
 
 ![New York Harbor as a radar image. Blue rings mark ships that match an AIS report, yellow signs mark those that don’t.](docs/new-york.jpg)
+
+## Results in short
+
+| | |
+|---|---|
+| Moving ships it found, matched to the right AIS report | 119 of 120 in simulated harbors. Taking the nearest position gets 66 |
+| Real recordings it had never seen | 26 of 48 ships on AIS matched, and 5 of the 6 over 100 m |
+| Forming the image | 9,500 to 29,700 times faster than the exact sum, on one core |
+| A whole scene, from echoes to a list of ships | 5 to 8 seconds on 4 cores |
+| Data | A 1.8 GB recording becomes 19 MB, small enough to send to a browser |
+| Known weak spot | Boats under 30 m. It matched 14 of 32 on the unseen recordings |
+
+Every number can be measured again. [Repeating the tests](docs/testing.md) has the commands, and the test behind each claim.
 
 ## What's in it
 
@@ -37,7 +53,7 @@ npm run dev     # prints an address to open
 npm run page    # or packs it all into Hulldown.html, which works offline with a double click
 ```
 
-The Rust part is already compiled. Changing it takes Rust, wasm-bindgen 0.2.131 and `npm run radar`.
+The Rust part is already compiled, so you only need Rust to change it. [CONTRIBUTING](CONTRIBUTING.md) says how, and what I'd like to do next.
 
 It also runs in a terminal:
 
