@@ -128,6 +128,16 @@ One slice of each scene, a sixteenth of the pass, formed on one core:
 
 The exact sum goes over every sample of every pulse for each pixel. It was timed on 20 pixels and scaled up. Over 15 slices of the three scenes it came to between 9,500 and 29,700 times faster, and −48 to −58 dB. This was on a cloud machine with a 2.1 GHz Xeon. The browser uses every core, and the graphics card if there is one.
 
+## Surprises in real recordings
+
+Each one has a test now, so it can't come back quietly.
+
+**Heights that don't say what they're measured from.** Some recordings give their height above the sea and others above the ellipsoid, without saying which. In New York the two are 33 m apart, and that puts every ship in the wrong place. Near the coast the height now always comes from a model of the sea. Test: [`stands_where_the_model_has_it`](crates/radar/src/sea.rs).
+
+**Wakes that count as ship.** A fast boat drags a bright wake, so a small one can look hundreds of meters long. Anything that seems longer than 200 m is now measured again, from its brightest part. Test: [`a_wake_does_not_count_toward_a_ships_length`](crates/radar/src/detect.rs).
+
+**Pulses without a position.** In some files a few pulses don't say where the satellite was. They get their place in line from the ones around them, and their echoes don't count. Test: [`pulses_without_a_description_are_put_in_line_and_count_for_nothing`](crates/radar/tests/recording.rs).
+
 ## What it can't do
 
 - Tell why something has no AIS match. Most are barges, moorings or small boats that don't need a transmitter, and public records have gaps.
