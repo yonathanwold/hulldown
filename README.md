@@ -1,6 +1,7 @@
 # Hulldown
 
 [![Tests](https://github.com/yonathanwold/hulldown/actions/workflows/tests.yml/badge.svg)](https://github.com/yonathanwold/hulldown/actions/workflows/tests.yml)
+[![Release](https://img.shields.io/github/v/release/yonathanwold/hulldown?color=2f6f4f)](https://github.com/yonathanwold/hulldown/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-555)](LICENSE)
 
 Finds ships in raw satellite radar echoes, and shows which ones have no matching AIS broadcast.
@@ -52,6 +53,8 @@ npm install
 npm run dev     # prints an address to open
 npm run page    # or packs it all into Hulldown.html, which works offline with a double click
 ```
+
+The [releases](https://github.com/yonathanwold/hulldown/releases) have that page ready to download, and the terminal version for Linux, Windows and macOS.
 
 The Rust part is already compiled, so you only need Rust to change it. [CONTRIBUTING](CONTRIBUTING.md) says how, and what I'd like to do next.
 

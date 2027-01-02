@@ -1,0 +1,65 @@
+# Builds the program for three systems and the app as one page, and puts them on GitHub with every version.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  program:
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-latest, name: hulldown-linux-x64, file: hulldown }
+          - { os: windows-latest, name: hulldown-windows-x64, file: hulldown.exe }
+          - { os: macos-latest, name: hulldown-macos-arm64, file: hulldown }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup update stable && rustup default stable
+      - run: cargo build --release --package hulldown
+      - run: |
+          mkdir out
+          tar -czf out/${{ matrix.name }}.tar.gz -C target/release ${{ matrix.file }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.name }}
+          path: out/*
+
+  page:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci && npm run page
+        working-directory: web
+      - uses: actions/upload-artifact@v7
+        with:
+          name: page
+          path: Hulldown.html
+
+  publish:
+    needs: [program, page]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: files
+          merge-multiple: true
+      # The notes are the part of the changelog about this version.
+      - run: |
+          awk -v v="## ${GITHUB_REF_NAME#v}" 'index($0, "## ") == 1 { on = index($0, v) == 1; next } on' CHANGELOG.md > notes.md
+          gh release create "$GITHUB_REF_NAME" files/* --title "Hulldown ${GITHUB_REF_NAME#v}" --notes-file notes.md

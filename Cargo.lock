@@ -16,14 +16,14 @@ checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 
 [[package]]
 name = "hulldown"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "radar",
 ]
 
 [[package]]
 name = "hulldown-web"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "radar",
  "serde",
@@ -63,7 +63,7 @@ dependencies = [
 
 [[package]]
 name = "radar"
-version = "0.1.0"
+version = "1.0.0"
 
 [[package]]
 name = "rustversion"

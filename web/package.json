@@ -1,6 +1,6 @@
 {
   "name": "hulldown",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "Forms radar pictures from satellite echoes in the browser and finds ships that aren't broadcasting.",
