@@ -3,6 +3,7 @@
 import { h } from '../dom';
 import measured from '../measured.json';
 import { fresh, seen } from '../../../evaluation/results.json';
+import { author } from './author';
 import { LiningUp, WrongPlace } from './figures';
 import type { View } from './view';
 
@@ -83,6 +84,7 @@ export class HowView implements View {
       h(
         'footer',
         {},
+        author(),
         p('Everything from the echoes to the verdicts is written from scratch in Rust, with no signal processing libraries, and runs here as WebAssembly. Recordings you open never leave your computer.'),
         p('Radar echoes: ', link('Umbra open data', 'https://umbra.space/open-data/'), ' (CC BY 4.0), cut out and packed smaller. Broadcasts: ', link('MarineCadastre', 'https://marinecadastre.gov/ais/'), ', by NOAA and BOEM. Water: ', link('ESA WorldCover 2021', 'https://esa-worldcover.org/'), ' (CC BY 4.0, contains modified Copernicus Sentinel data). Fixed things: © ', link('OpenStreetMap contributors', 'https://www.openstreetmap.org/copyright'), '.'),
         p('In a scene, the arrow keys and plus and minus move the image, 0 shows all of it, and escape goes back to all ships.'),

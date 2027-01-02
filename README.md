@@ -115,4 +115,6 @@ The finder was improved while looking at the first 14 recordings, so those may f
 - Sea level: the EGM96 model of the National Geospatial-Intelligence Agency.
 - Typeface: [Archivo](https://github.com/Omnibus-Type/Archivo) by Omnibus-Type, SIL Open Font License.
 
-The code was written with an AI assistant. MIT license.
+## Credits
+
+Built by [Yonathan Woldemedhin](https://yonathanwold.com), a computer science student at George Mason University. The code is under the [MIT license](LICENSE).

@@ -308,6 +308,13 @@ details .facts { margin-top: 0; }
 .scenes a > span { display: flex; flex-wrap: wrap; column-gap: 16px; color: #b9c4c8; }
 .scenes span span { display: flex; align-items: center; gap: 8px; }
 
+.author { position: relative; display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 26px; font-size: 14px; color: #b9c4c8; }
+.author a { color: var(--soft); transition: color 0.25s; }
+.author a:hover { color: #fff; }
+.author > a { text-decoration: none; }
+.opening .author { animation: rise 1s var(--swift) 2.3s backwards; }
+.how footer .author { margin: 0 0 22px; font-size: 15px; }
+
 /* ---- How it works ---- */
 
 .how { max-width: 1120px; margin: 0 auto; padding: 130px var(--side) 90px; }
@@ -374,6 +381,7 @@ dialog form .note { min-height: 1.45em; margin-top: 16px; }
 @media (max-height: 760px) and (min-width: 1101px) {
   .scenes { grid-template-columns: repeat(4, minmax(0, 210px)); }
   .scenes img { aspect-ratio: 16 / 7; }
+  .author { margin-top: 16px; }
 }
 @media (max-width: 860px) {
   :root { --side: 18px; }

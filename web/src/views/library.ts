@@ -5,6 +5,7 @@ import { h } from '../dom';
 import echoes from '../opening/echoes.webp';
 import rough from '../opening/rough.webp';
 import { type Item, scenes } from '../scenes';
+import { author } from './author';
 import { importer } from './importer';
 import { symbol } from './list';
 import type { View } from './view';
@@ -13,7 +14,7 @@ import type { View } from './view';
 let opened = false;
 
 export class LibraryView implements View {
-  readonly title = 'Hulldown';
+  readonly title = 'Hulldown, ships from raw satellite radar';
   readonly element: HTMLElement;
   private readonly dialog = importer();
   private readonly backs: HTMLElement[];
@@ -44,6 +45,7 @@ export class LibraryView implements View {
         ),
       ),
       h('ul', { class: 'scenes' }, ...scenes.map((item, i) => h('li', {}, this.card(item, i)))),
+      author(),
       this.dialog,
     );
   }
